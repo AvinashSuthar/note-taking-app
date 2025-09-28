@@ -13,6 +13,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import axios from "axios"
+import { toast } from "sonner"
 
 export function NoteCreatingModel() {
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -23,8 +24,10 @@ export function NoteCreatingModel() {
         const content = formData.get("content") as string
         try {
             const res = await axios.post("/api/notes", { title, content });
+            toast.success("Note created successfully");
             console.log(res);
         } catch (error) {
+            toast.error("something went wrong");
             console.log(error)
         }
 
@@ -54,10 +57,11 @@ export function NoteCreatingModel() {
                             <Input id="content" name="content" placeholder="Enter Content" />
                         </div>
                     </div>
-                    <DialogFooter>
+                    <DialogFooter className="mt-4">
                         <DialogClose asChild>
                             <Button variant="outline">Cancel</Button>
                         </DialogClose>
+
                         <Button type="submit" >Save changes</Button>
                     </DialogFooter>
                 </form>
