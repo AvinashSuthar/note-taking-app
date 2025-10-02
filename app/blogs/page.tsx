@@ -26,6 +26,9 @@ export default async function () {
 function BlogCard({ blog }: { blog: Note }) {
     return (
         <div className="border rounded-md p-4 m-4 hover:scale-105 transition-all duration-300">
+            {
+                blog._id
+            }
             <h1 className="text-xl font-semibold">{blog.title}</h1>
             <p>{
                 blog.content
