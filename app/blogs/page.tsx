@@ -1,7 +1,8 @@
+import { BlogCard } from "@/components/BlogCard";
 import connectDB from "@/lib/connectDb"
 import NoteModel from "@/models/noteModel";
 
-interface Note {
+export interface Note {
     title: string,
     content: string,
     _id: string,
@@ -11,11 +12,12 @@ interface Note {
 export default async function () {
     await connectDB();
     const blogs = await NoteModel.find({});
+    const blogsData: Note[] = JSON.parse(JSON.stringify(blogs));
     return (
         <div>
             <h1 className="w-full text-center my-5 mx-auto text-3xl ">All the blogs</h1>
             {
-                blogs.map((blog) => (
+                blogsData.map((blog) => (
                     <BlogCard key={blog._id} blog={blog} />
                 ))
             }
@@ -23,16 +25,3 @@ export default async function () {
     )
 }
 
-function BlogCard({ blog }: { blog: Note }) {
-    return (
-        <div className="border rounded-md p-4 m-4 hover:scale-105 transition-all duration-300">
-            {
-                blog._id
-            }
-            <h1 className="text-xl font-semibold">{blog.title}</h1>
-            <p>{
-                blog.content
-            }</p>
-        </div>
-    )
-}

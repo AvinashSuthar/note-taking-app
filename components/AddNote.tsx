@@ -13,9 +13,12 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import axios from "axios"
+import { CrossIcon } from "lucide-react"
+import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 
-export function NoteCreatingModel() {
+export function NoteCreatingModel({ id }: { id: string }) {
+    const router = useRouter();
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
 
         e.preventDefault();
@@ -33,20 +36,40 @@ export function NoteCreatingModel() {
 
 
     }
+    const handleEdit = async (e: React.FormEvent<HTMLFormElement>) => {
+
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        const title = formData.get("title") as string
+        const content = formData.get("content") as string
+        try {
+            const res = await axios.put(`/api/notes/${id}`, { title, content });
+            toast.success("Note updated successfully");
+            router.refresh();
+
+            console.log(res);
+        } catch (error) {
+            toast.error("something went wrong");
+            console.log(error)
+        }
+
+
+    }
+
     return (
         <Dialog>
 
             <DialogTrigger asChild>
-                <Button variant="outline">Create Note</Button>
+                <Button variant="outline">{id ? <CrossIcon className="rotate-45" /> : "Create Note"}</Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
-                    <DialogTitle>Create Note</DialogTitle>
+                    <DialogTitle>{id ? "Edit Note" : "Create Note"}</DialogTitle>
                     <DialogDescription>
-                        Enter title and content for creating a new Note
+                        {id ? "update Note" : "Create Note"}
                     </DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={id ? handleEdit : handleSubmit}>
                     <div className="grid gap-4">
                         <div className="grid gap-3">
                             <Label htmlFor="title">Title</Label>
@@ -62,7 +85,7 @@ export function NoteCreatingModel() {
                             <Button variant="outline">Cancel</Button>
                         </DialogClose>
 
-                        <Button type="submit" >Save changes</Button>
+                        <Button type="submit" >{id ? "Edit Note" : "Create Note"}</Button>
                     </DialogFooter>
                 </form>
             </DialogContent>
